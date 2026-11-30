@@ -1,30 +1,90 @@
-# Sample program with LEXICAL errors only. Every marked token is invalid,
-# and the lexer reports each one. The rest of each line is valid, so after
-# the parser skips the ERROR tokens it finds no syntax errors.
+# Sample program with LEXICAL errors only. Every statement form of the
+# Syntax doc (Section 3.4) has an invalid statement below, and together they
+# cover every error type of the Lexer doc (Section 5.1.1). The lexer reports
+# each invalid token. The rest of each statement is valid, so after the
+# parser skips the ERROR tokens it finds no syntax errors.
 
-# Unexpected characters
-integer a = 5;
-integer b = 4 @
-integer c = 4 $
-integer d = 4 ?
-integer e = 4 .
-boolean f = true &
-boolean g = true !
+# Declaration, one variable at a time
+integer a @                     # unexpected character @
+# the next line ends with a character literal that is not closed
+character c = 'z' '
 
-# Numbers
-decimal h = 2.5 5.
-integer i = 7 3stats
+# Declaration, list of variables
+integer b, d $, e               # unexpected character $
 
-# Character literals
-character j = 'z' ''
-character k = 'z' 'ab'
-character l = 'z' 'x
-character m = 'z' 'xy
-character n = 'z' '
+# Declaration, with assignment
+decimal f = 2.5 5.              # decimal point without a digit after it
+integer g = 4;                  # unexpected character ;
 
-# String literal
-string o = "ok" "oops
+# Declaration, form mixing
+integer h = 7 3stats, i, j = 2  # number followed by letters
 
+# Declaration, vector value
+vector v = [1, 2 ?, 3]          # unexpected character ?
+
+# Input statement
+input(@a)                       # unexpected character @
+
+# Output statement, string form
+print("Hello" .)                # unexpected character .
+
+# Output statement, variable form
+print(a !)                      # unexpected character !
+
+# Output statement, string and variable form
+print("Score: ", a 'ab')        # character literal with two characters
+
+# Output statement, list of items
+print(f / 2, 'z' '')            # empty character literal
+
+# Assignment, variable form
+a = b &                         # unexpected character &
+
+# Assignment, constant form
+# the next line ends with a character literal that is not closed
+a = 10 'x
+
+# Assignment, expression form
+# the next line ends with a character literal that is not closed
+a = (b + 1) * 2 'xy
+
+# Conditional, if form
+boolean ready = true
+if ready & {                    # unexpected character &
+    print("yes")
+}
+
+# Conditional, if else form
+if ready {
+    print("yes") 'ab'           # character literal with two characters
+} else {
+    print("no") $               # unexpected character $
+}
+
+# Conditional, if elif else form
+if a > 5 {
+    print("big")
+} elif a > 2 ? {                # unexpected character ?
+    print("medium")
+} else {
+    # the next line ends with a string literal that is not closed
+    print("small") "oops
+}
+
+# Iterative, single loop
+while a < 10 @ {                # unexpected character @
+    a += 1 5.                   # decimal point without a digit after it
+}
+
+# Iterative, nested loop
+while a < 20 {
+    while b < 3 {
+        b += 1 3x               # number followed by a letter
+    }
+    a += 1
+}
+
+# Block comment
 print("the comment below is never closed")
 /* this block comment is never closed, so the lexer reports it
 print("this line is inside the comment")
